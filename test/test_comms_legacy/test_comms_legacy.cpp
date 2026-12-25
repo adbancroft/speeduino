@@ -916,8 +916,6 @@ static void test_sendToothLog_legacy_empty(void)
 static void test_legacySerialCommand_z_full(void)
 {
   StreamFake<sizeof(toothHistory)> serial;
-  Stream *previousPrimarySerial = pPrimarySerial;
-  pPrimarySerial = &serial;
   toothHistory[0] = 0xAABBCCDDUL;
   toothHistoryIndex = 1U;
   currentStatus.isToothLog1Full = true;
@@ -933,14 +931,11 @@ static void test_legacySerialCommand_z_full(void)
   TEST_ASSERT_FALSE(currentStatus.isToothLog1Full);
   TEST_ASSERT_EQUAL_UINT16(0U, toothHistoryIndex);
   TEST_ASSERT_EQUAL(SERIAL_INACTIVE, serialStatusFlag);
-  pPrimarySerial = previousPrimarySerial;
 }
 
 static void test_legacySerialCommand_z_empty(void)
 {
   StreamFake<sizeof(toothHistory)> serial;
-  Stream *previousPrimarySerial = pPrimarySerial;
-  pPrimarySerial = &serial;
   currentStatus.isToothLog1Full = false;
   serialStatusFlag = SERIAL_INACTIVE;
 
@@ -952,7 +947,6 @@ static void test_legacySerialCommand_z_empty(void)
     TEST_ASSERT_EQUAL_UINT8(0U, serial.writeBuffer[i]);
   }
   TEST_ASSERT_EQUAL(SERIAL_INACTIVE, serialStatusFlag);
-  pPrimarySerial = previousPrimarySerial;
 }
 
 static void test_legacySerialCommand_t_temperature_calibration(void)
@@ -1011,8 +1005,6 @@ static void test_legacySerialCommand_T_incomplete_request(void)
 static void test_legacySerialCommand_T_tooth_log(void)
 {
   StreamFake<6, sizeof(toothHistory)> serial;
-  Stream *previousPrimarySerial = pPrimarySerial;
-  pPrimarySerial = &serial;
   serial.readBuffer = {0U, 0U, 0U, 0U, 1U, 0U};
   toothHistory[0] = 0xAABBCCDDUL;
   toothHistoryIndex = 1U;
@@ -1032,14 +1024,11 @@ static void test_legacySerialCommand_T_tooth_log(void)
   TEST_ASSERT_FALSE(currentStatus.isToothLog1Full);
   TEST_ASSERT_EQUAL_UINT16(0U, toothHistoryIndex);
   TEST_ASSERT_EQUAL(SERIAL_INACTIVE, serialStatusFlag);
-  pPrimarySerial = previousPrimarySerial;
 }
 
 static void test_legacySerialCommand_T_composite_log(void)
 {
   StreamFake<6, 5U * TOOTH_LOG_SIZE> serial;
-  Stream *previousPrimarySerial = pPrimarySerial;
-  pPrimarySerial = &serial;
   serial.readBuffer = {0U, 0U, 0U, 0U, 1U, 0U};
   toothHistory[0] = 0x01020304UL;
   compositeLogHistory[0] = 0xA5U;
@@ -1061,7 +1050,6 @@ static void test_legacySerialCommand_T_composite_log(void)
   TEST_ASSERT_FALSE(currentStatus.isToothLog1Full);
   TEST_ASSERT_EQUAL_UINT16(0U, toothHistoryIndex);
   TEST_ASSERT_EQUAL(SERIAL_INACTIVE, serialStatusFlag);
-  pPrimarySerial = previousPrimarySerial;
 }
 
 static void test_legacySerialCommand_T_no_logger(void)
